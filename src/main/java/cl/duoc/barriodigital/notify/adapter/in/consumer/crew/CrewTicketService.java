@@ -2,10 +2,10 @@ package cl.duoc.barriodigital.notify.adapter.in.consumer.crew;
 
 import cl.duoc.barriodigital.notify.adapter.out.messaging.MessageEnvelope;
 import cl.duoc.barriodigital.notify.adapter.out.messaging.NonRecoverableException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -30,7 +30,7 @@ public class CrewTicketService {
      * Solo acepta crew.ticket y exige requestId, procedureType y address; si la etiqueta viene vacía, usa el tipo.
      * El número del ticket es CREW- más el eventId.
      */
-    public void handle(MessageEnvelope envelope) throws JsonProcessingException {
+    public void handle(MessageEnvelope envelope) throws JacksonException {
         if (!"crew.ticket".equals(envelope.type())) {
             throw new NonRecoverableException("tipo de cuadrilla desconocido");
         }

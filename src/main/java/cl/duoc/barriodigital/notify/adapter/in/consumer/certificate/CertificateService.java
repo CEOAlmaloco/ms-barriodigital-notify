@@ -2,9 +2,9 @@ package cl.duoc.barriodigital.notify.adapter.in.consumer.certificate;
 
 import cl.duoc.barriodigital.notify.adapter.out.messaging.MessageEnvelope;
 import cl.duoc.barriodigital.notify.adapter.out.messaging.NonRecoverableException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

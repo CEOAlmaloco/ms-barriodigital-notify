@@ -6,16 +6,17 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,8 +34,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CrewTicketServiceTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
-    private final CrewTicketService service = new CrewTicketService(mapper);
+    private ObjectMapper mapper = JsonMapper.builder().build();
+    private CrewTicketService service = new CrewTicketService(mapper);
     private final Logger logger = (Logger) LoggerFactory.getLogger(CrewTicketService.class);
     private final ListAppender<ILoggingEvent> logs = new ListAppender<>();
 
@@ -161,7 +162,8 @@ class CrewTicketServiceTest {
 
     @Test
     void escapaDatosEnUnaSolaLineaCompactaSinCambiarLaConfiguracionDelMapper() throws Exception {
-        mapper.enable(SerializationFeature.INDENT_OUTPUT);
+        mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
+        service = new CrewTicketService(mapper);
         String special = "Atención \"A\" / norte\\sur\nsegunda\r\nlínea\tinterior\b\f\u0000fin";
         ObjectNode payload = payload().put("address", special).put("procedureLabel", special);
         String eventId = "AbC\"/\\\nñ";
@@ -183,31 +185,31 @@ class CrewTicketServiceTest {
     @Test
     void propagaFalloDeSerializacionConSuCausaSinRegistrarTicketParcial() {
         var module = new SimpleModule();
-        module.addSerializer(CrewTicket.class, new JsonSerializer<>() {
+        module.addSerializer(CrewTicket.class, new ValueSerializer<>() {
             @Override
-            public void serialize(CrewTicket ticket, JsonGenerator generator, SerializerProvider provider)
-                    throws IOException {
+            public void serialize(CrewTicket ticket, JsonGenerator generator, SerializationContext provider) {
                 generator.writeStartObject();
-                throw JsonMappingException.from(generator, "serializacion del ticket fallida",
+                throw DatabindException.from(generator, "serializacion del ticket fallida",
                         new IOException("fallo controlado de serializacion"));
             }
         });
-        mapper.registerModule(module);
+        mapper = JsonMapper.builder().addModule(module).build();
+        service = new CrewTicketService(mapper);
 
         assertThatThrownBy(() -> service.handle(envelope("crew.ticket", "e-1", payload())))
-                .isInstanceOf(JsonProcessingException.class)
+                .isInstanceOf(JacksonException.class)
                 .hasRootCauseInstanceOf(IOException.class)
                 .hasRootCauseMessage("fallo controlado de serializacion");
         assertThat(logs.list).isEmpty();
     }
 
-    private JsonNode ticket(int index) throws JsonProcessingException {
+    private JsonNode ticket(int index) throws JacksonException {
         String message = logs.list.get(index).getFormattedMessage();
         assertThat(message).startsWith("crew-ticket ");
         return mapper.readTree(message.substring("crew-ticket ".length()));
     }
 
-    private void setField(ObjectNode payload, String field, String value) throws JsonProcessingException {
+    private void setField(ObjectNode payload, String field, String value) throws JacksonException {
         if ("ausente".equals(value)) {
             payload.remove(field);
         } else {

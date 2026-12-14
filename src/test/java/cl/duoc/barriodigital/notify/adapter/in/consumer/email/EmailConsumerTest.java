@@ -9,8 +9,9 @@ import cl.duoc.barriodigital.notify.adapter.out.messaging.RecoverableException;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +38,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 /** Flujo real listener → parser/procesador → sender; el canal y el sender no usan red. */
 class EmailConsumerTest {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final Channel channel = mock(Channel.class);
     private final EmailSender sender = mock(EmailSender.class);
     private final String queue = "q.test.email";

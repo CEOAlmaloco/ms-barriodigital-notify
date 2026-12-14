@@ -2,8 +2,9 @@ package cl.duoc.barriodigital.notify.adapter.in.consumer.certificate;
 
 import cl.duoc.barriodigital.notify.adapter.out.messaging.MessageEnvelope;
 import cl.duoc.barriodigital.notify.adapter.out.messaging.NonRecoverableException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CertificateServiceTest {
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final CertificateFileStore store = mock(CertificateFileStore.class);
     private final Instant generated = Instant.parse("2026-10-17T20:30:00Z");
     private final CertificateService service = new CertificateService(store, Clock.fixed(generated, ZoneOffset.UTC), mapper);

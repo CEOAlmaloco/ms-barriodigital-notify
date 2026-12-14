@@ -4,7 +4,8 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +54,7 @@ class ManualAckProcessorTest {
     @BeforeEach
     void setUp() {
         processedEvents = new ProcessedEvents();
-        processor = new ManualAckProcessor(new EnvelopeParser(new ObjectMapper()), processedEvents, sleeps::add);
+        processor = new ManualAckProcessor(new EnvelopeParser(JsonMapper.builder().build()), processedEvents, sleeps::add);
         logger = (Logger) LoggerFactory.getLogger(ManualAckProcessor.class);
         logs = new ListAppender<>();
         logs.start();
@@ -196,7 +197,7 @@ class ManualAckProcessorTest {
     @Test
     void esperaInterrumpidaRestauraLaBanderaYHaceNack() throws Exception {
         ManualAckProcessor interrupted = new ManualAckProcessor(
-                new EnvelopeParser(new ObjectMapper()), processedEvents, delay -> {
+                new EnvelopeParser(JsonMapper.builder().build()), processedEvents, delay -> {
                     throw new InterruptedException();
                 });
         AtomicInteger calls = new AtomicInteger();
