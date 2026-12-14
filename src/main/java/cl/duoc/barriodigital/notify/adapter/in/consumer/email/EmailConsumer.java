@@ -4,7 +4,7 @@ import cl.duoc.barriodigital.notify.infrastructure.config.RabbitNamesProperties;
 import cl.duoc.barriodigital.notify.adapter.out.messaging.ManualAckProcessor;
 import cl.duoc.barriodigital.notify.adapter.out.messaging.MessageEnvelope;
 import cl.duoc.barriodigital.notify.adapter.out.messaging.NonRecoverableException;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.rabbitmq.client.Channel;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;

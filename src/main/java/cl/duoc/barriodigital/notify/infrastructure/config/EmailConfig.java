@@ -5,7 +5,7 @@ import cl.duoc.barriodigital.notify.adapter.in.consumer.email.LoggingEmailSender
 import cl.duoc.barriodigital.notify.adapter.in.consumer.email.SmtpEmailSender;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.mail.MailProperties;
+import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
