@@ -1,6 +1,7 @@
 package cl.duoc.barriodigital.notify.adapter.out.messaging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class EnvelopeParserTest {
 
-    private final EnvelopeParser parser = new EnvelopeParser(new ObjectMapper());
+    private final EnvelopeParser parser = new EnvelopeParser(JsonMapper.builder().build());
 
     @Test
     void leeTodosLosCamposDelSobre() {

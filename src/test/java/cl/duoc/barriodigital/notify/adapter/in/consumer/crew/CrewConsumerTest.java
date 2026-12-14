@@ -11,9 +11,10 @@ import cl.duoc.barriodigital.notify.adapter.out.messaging.Sleeper;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,7 +46,7 @@ class CrewConsumerTest {
     private static final String QUEUE = "q.test.crew.configurada";
     private static final String EVENT_ID = "Evento-No-UUID-AbC";
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builder().build();
     private final Channel channel = mock(Channel.class);
     private final Sleeper sleeper = mock(Sleeper.class);
     private final ProcessedEvents events = new ProcessedEvents();

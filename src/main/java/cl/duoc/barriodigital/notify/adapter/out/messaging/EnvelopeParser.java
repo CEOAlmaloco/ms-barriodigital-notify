@@ -1,10 +1,10 @@
 package cl.duoc.barriodigital.notify.adapter.out.messaging;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 
@@ -30,7 +30,7 @@ public class EnvelopeParser {
         JsonNode root;
         try {
             root = objectMapper.readTree(body);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new InvalidEnvelopeException("JSON invalido", null, e);
         }
         if (root == null || !root.isObject()) {
